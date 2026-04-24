@@ -1,0 +1,177 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage[UTF8]{ctex}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue}
+
+\setstretch{1.35}
+
+\title{\textbf{AI 工具使用详情}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+本文在建模、编程与论文撰写过程中使用了以下三款 AI 工具，现将各工具的名称版本、使用目的与环节、关键交互记录及采纳与人工修改情况逐一说明。
+
+\section{工具一：Gemini 3.1 Pro（Google）}
+
+\subsection{工具名称和版本}
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{名称：} Gemini
+    \item \textbf{版本/型号：} Gemini 3.1 Pro
+    \item \textbf{开发机构：} Google
+    \item \textbf{使用日期：} 2026-04-24
+\end{itemize}
+
+\subsection{具体使用目的和环节}
+\begin{enumerate}[leftmargin=2em]
+    \item \textbf{问题一（规律识别）：} 辅助设计双重阈值高峰判定法的逻辑框架，讨论"分位数陷阱"的规避策略；辅助撰写 POI 数据获取与 Voronoi 空间分割的 Python 代码。
+    \item \textbf{问题二（需求预测）：} 讨论在仅有 7 天数据条件下半参数收缩框架的理论依据；辅助推导可信度权重公式。
+    \item \textbf{论文撰写：} 辅助润色问题一模型建立部分的 LaTeX 文本，包括公式排版与图表标题的表述优化。
+\end{enumerate}
+
+\subsection{关键交互记录}
+
+\begin{longtable}{p{0.42\textwidth}p{0.52\textwidth}}
+\toprule
+\textbf{提示词（摘要）} & \textbf{回复要点（摘要）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{提示词（摘要）} & \textbf{回复要点（摘要）} \\
+\midrule
+\endhead
+"我有 30 个站点 7 天的逐小时借还数据，想识别高峰时段。如果只用分位数，低活跃站点会被误判，如何设计双重阈值？" &
+建议同时设定相对阈值（单日 $Q_{0.8}$）和绝对阈值（全局均值 $\mu$），取两者较大值作为判定标准；对连续超阈值小时合并得到持续时长。 \\
+\midrule
+"7 天数据能做 LSTM 吗？只有 1 个同类日样本，如何预测周日？" &
+指出数据量远不足以训练深度学习模型，建议采用"最近同类日+功能分区修正"的半参数方法，通过可信度权重在站点曲线与分区模板间做收缩。 \\
+\midrule
+"帮我用 Python 调用高德 POI API，获取每个站点 1km 范围内的兴趣点数据。" &
+给出基于 \texttt{requests} 库调用高德 Web 服务 API 的代码框架，包括搜索半径设置、结果解析与去重逻辑。 \\
+\bottomrule
+\end{longtable}
+
+\subsection{采纳和人工修改情况}
+\begin{itemize}[leftmargin=2em]
+    \item 双重阈值核心思路被采纳，具体分位数水平（$Q_{0.8}$）和合并规则由团队根据数据特征自行调优。
+    \item 半参数框架整体思路被采纳；可信度权重中 $\lambda_1, \lambda_2, \lambda_3$ 通过伪验证校准确定，非直接使用 AI 建议值。
+    \item POI API 代码核心逻辑被采纳，API 参数、去重规则及异常处理由团队手动修改补全。
+    \item 论文文本经 AI 润色后，团队逐段审核修改术语表述和逻辑衔接，确保与实际建模内容一致。
+\end{itemize}
+
+\section{工具二：ChatGPT GPT-5.4（OpenAI）}
+
+\subsection{工具名称和版本}
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{名称：} ChatGPT
+    \item \textbf{版本/型号：} GPT-5.4
+    \item \textbf{开发机构：} OpenAI
+    \item \textbf{使用日期：} 2026-04-24
+\end{itemize}
+
+\subsection{具体使用目的和环节}
+\begin{enumerate}[leftmargin=2em]
+    \item \textbf{问题三（调度优化）：} 讨论混合整数规划模型的变量与约束设计，特别是两种极端情形的库存演化公式推导；辅助设计滚动启发式求解算法的伪代码框架。
+    \item \textbf{问题四（模型推广）：} 讨论"减压型"选址评分函数设计及需求重分配的总量守恒机制；辅助编写灵敏度分析参数扫描代码。
+    \item \textbf{论文撰写：} 辅助撰写问题三、四的 LaTeX 正文，包括模型公式、算法描述和结果分析段落的初稿与修改。
+\end{enumerate}
+
+\subsection{关键交互记录}
+
+\begin{longtable}{p{0.42\textwidth}p{0.52\textwidth}}
+\toprule
+\textbf{提示词（摘要）} & \textbf{回复要点（摘要）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{提示词（摘要）} & \textbf{回复要点（摘要）} \\
+\midrule
+\endhead
+"附件二只有每小时借还汇总量，无法知道小时内先借还是先还。净流量近似会低估风险吗？请给出两种极端情形的库存递推公式。" &
+确认净流量近似会系统性低估风险；给出情形 A（借出先发生）和情形 B（归还先发生）的完整库存递推公式，建议取两种情形惩罚的较大值作为保守估计。 \\
+\midrule
+"设计滚动启发式调度：每个整点扫描盈余和短缺站，计算净收益择优执行，请给伪代码。" &
+给出以"预计惩罚减少量 $-$ 运输与搬运成本"为净收益的滚动贪心伪代码，含盈余/短缺判定、候选任务构造、排序与执行更新。 \\
+\midrule
+"问题四新增 5 个站点，如何设计选址评分？" &
+建议综合得分 $G_p = \omega_1 B_p + \omega_2 U_p + \omega_3 M_p$；提出动态边际收益更新策略防止多站点重复覆盖同一高压区。 \\
+\midrule
+"帮我写灵敏度分析 Python 代码，对运输单价、空桩系数、满桩系数做 0.8--1.2 倍单因素扫描。" &
+给出参数扫描代码框架，含循环结构、调用优化函数、记录结果到 DataFrame 并输出 CSV。 \\
+\bottomrule
+\end{longtable}
+
+\subsection{采纳和人工修改情况}
+\begin{itemize}[leftmargin=2em]
+    \item 两种极端情形库存递推公式核心逻辑被采纳，团队统一符号体系并补充完整表达式。
+    \item 滚动启发式框架被采纳，但惩罚减少量估算由团队基于前向库存模拟自行实现，未使用 AI 给出的简化近似。
+    \item 选址评分三因素结构被采纳，权重和衰减系数由团队根据实验结果手动调整。
+    \item 灵敏度分析代码循环框架被采纳，内部函数接口和异常处理由团队重写以适配项目代码。
+    \item 论文初稿经团队全面审核，删除不准确数值，补充与实际 CSV 结果一致的数据，调整段落逻辑和措辞。
+\end{itemize}
+
+\section{工具三：DeepSeek-R1-0528（深度求索）}
+
+\subsection{工具名称和版本}
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{名称：} DeepSeek
+    \item \textbf{版本/型号：} DeepSeek-R1-0528
+    \item \textbf{开发机构：} 深度求索（DeepSeek）
+    \item \textbf{使用日期：} 2026-04-24
+\end{itemize}
+
+\subsection{具体使用目的和环节}
+\begin{enumerate}[leftmargin=2em]
+    \item \textbf{问题一（规律识别）：} 辅助进行 Mann-Whitney U 检验的统计方法选择讨论及可视化方案设计。
+    \item \textbf{问题二（需求预测）：} 辅助编写预测模型 Python 实现代码，包括可信度权重计算、模板构造、伪验证参数校准流程；辅助设计评价指标体系（MAE、RMSE、sMAPE、Stock MAE 等）。
+    \item \textbf{代码调试：} 辅助排查 Pandas 数据处理中的索引对齐问题和库存模拟中的边界条件 Bug。
+\end{enumerate}
+
+\subsection{关键交互记录}
+
+\begin{longtable}{p{0.42\textwidth}p{0.52\textwidth}}
+\toprule
+\textbf{提示词（摘要）} & \textbf{回复要点（摘要）} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{提示词（摘要）} & \textbf{回复要点（摘要）} \\
+\midrule
+\endhead
+"工作日和休息日借还量分布呈右偏长尾，样本量不大且不确定是否正态，用 t 检验还是非参数检验更合适？" &
+建议采用 Mann-Whitney U 检验，无需正态性假设，对右偏分布更鲁棒；同时可辅以 KDE 核密度图直观展示分布差异。 \\
+\midrule
+"帮我实现问题二的预测模型：输入站点基础信息和 7 天借还数据，输出第 7 天各站点逐小时预测借还量。需要包含可信度权重、功能分区模板、伪验证校准。" &
+给出了完整的 Python 代码框架，含数据预处理、基线日选择、可信度计算、总量与结构预测、可行性修正、伪验证循环及评价指标输出。 \\
+\midrule
+"库存模拟代码在第 0 小时出现负库存，但我已经做了 $\min$ 截断，帮我排查。" &
+指出问题在于借出量截断后未更新中间库存变量就直接计算归还容量，导致归还阶段使用了错误的剩余桩位数；给出修正后的代码片段。 \\
+\bottomrule
+\end{longtable}
+
+\subsection{采纳和人工修改情况}
+\begin{itemize}[leftmargin=2em]
+    \item Mann-Whitney U 检验方案被直接采纳，团队自行完成了 \texttt{scipy.stats.mannwhitneyu} 的调用及结果解读。
+    \item 预测模型代码框架被采纳，但团队对以下部分进行了实质性修改：功能分区映射逻辑改为从外部 POI 标注文件读取（而非 AI 生成的硬编码）；伪验证的候选参数集由团队根据业务理解自行设计；评价指标中新增了 Stock MAE 和 risk\_diff 两项面向调度的运营风险指标。
+    \item 库存模拟的 Bug 修复建议被采纳，团队据此修正了中间库存变量的更新顺序。
+\end{itemize}
+
+\section{总结}
+
+上述三款 AI 工具在本项目中主要承担\textbf{方法论讨论、代码框架生成与文本润色}的辅助角色。所有核心建模决策（模型选择、参数设定、结果验证）均由团队成员独立完成，AI 生成内容经过严格的人工审核与修改后方才纳入最终成果。具体而言：
+
+\begin{itemize}[leftmargin=2em]
+    \item 所有数值结果均以程序实际运行输出的 CSV 文件为准，未直接引用 AI 生成的任何数值。
+    \item 论文中所有公式均经团队推导验证，AI 仅在公式 LaTeX 排版层面提供辅助。
+    \item 代码中所有关键算法逻辑均经团队独立测试与调试，AI 提供的代码框架仅作为起点参考。
+\end{itemize}
+
+\end{document}
