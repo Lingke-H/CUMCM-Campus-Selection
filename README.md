@@ -1,4 +1,4 @@
-# CUMCM 2025 Pre-A：宁波大学城共享单车智能调度
+# CUMCM 2026 Campus Selection-A：宁波大学城共享单车智能调度
 
 全国大学生数学建模竞赛（CUMCM）预赛 A 题完整解题仓库。
 
