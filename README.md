@@ -1,3 +1,109 @@
+
+# 2025 CUMCM Pre-A: Intelligent Shared-Bike Dispatching Optimization for a University Town
+
+> [中文版见下方 / Chinese version below](#中文版)
+
+**Project Title:** An Intelligent Shared-Bike Dispatching Framework Based on Semi-Parametric Demand Forecasting and Mixed-Integer Programming  
+
+This repository contains the complete source code, raw datasets, mathematical modeling documentation, visualization scripts, and the final LaTeX manuscript for our submission to the 2025 CUMCM (China Undergraduate Mathematical Contest in Modeling) Preliminary Round, Problem A.
+
+The project tackles the **tidal phenomenon** in shared-bike usage across 30 stations in the Ningbo University Town — where synchronized campus schedules cause severe spatiotemporal supply-demand mismatches during morning and evening peaks. Our goal is to build a full quantitative decision pipeline from pattern discovery and demand forecasting to dispatch optimization, under the extreme constraint of having only **7 days of hourly data**.
+
+---
+
+## 1. Project Overview
+
+The operational efficiency of a shared-bike system hinges on properly allocating bikes across time and space. University towns suffer especially from synchronous commuting patterns. The two core challenges are:
+
+* **Extreme Data Scarcity:** Only one week (7 days) of hourly borrow/return records are available, with the last day reserved as a test set — far too little for conventional time-series models.
+* **Spatiotemporal Coupling:** Borrow peaks and return peaks are asymmetric in both time and space. Weekdays and weekends exhibit systematically different patterns, making one-size-fits-all dispatching infeasible.
+
+We developed a **four-stage decision framework — "Pattern Recognition → Demand Forecasting → Dispatch Optimization → Generalization Testing"** — progressing from statistical-test-driven pattern mining, through a semi-parametric forecasting model, to a mixed-integer programming dispatcher solved by a rolling heuristic, and finally validated under a station-expansion scenario with full sensitivity analysis.
+
+---
+
+## 2. Methodology & Core Algorithms
+
+### Part I: Borrow/Return Pattern Recognition (Question 1)
+
+* **Peak Hour Identification:** Applied 3-hour centered moving average smoothing, then a **dual-threshold rule** combining a relative 80th-percentile gate with an absolute global-mean floor to avoid the "quantile trap" on low-volume days. Identified **morning-evening twin peaks** (7:00–9:00 & 17:00–19:00) lasting 2–3 hours each.
+* **Spatial Functional Zoning:** Combined **Amap (Gaode) POI data** with **Voronoi tessellation** to classify stations into educational, commercial, transit-hub, and residential zones at both macro (land use) and micro (500 m POI counts) scales.
+* **Weekday / Weekend Hypothesis Testing:** **Mann-Whitney U tests** (α = 0.05) confirmed systematic differences; weekends exhibit a significant **"delayed peak shift"** of 1–2 hours.
+* **Robustness checks** on smoothing windows and quantile thresholds confirm the stability of all key findings.
+
+### Part II: Semi-Parametric Demand Forecasting (Question 2)
+
+With only one same-type historical day available, we rejected classic time-series approaches in favor of a **"Nearest Similar-Day Baseline + Functional-Zone Correction + Station Credibility Shrinkage"** semi-parametric framework.
+
+* **Nearest similar-day baseline** preserves raw hourly resolution for maximum station-level fidelity.
+* **Functional-zone templates** compensate for stations with sparse or unreliable baseline data.
+* **Credibility weights** ($w_s$) govern the blend between station-specific curves and zone templates, calibrated via pseudo-validation over a finite candidate grid.
+* **Performance:** The model outperforms the naïve copy-baseline on **28 out of 30** stations. Combined MAE = **1.77**, RMSE = **2.38**, total volume relative error = **1.06%**.
+
+### Part III: Mixed-Integer Programming Dispatch (Question 3)
+
+* Modeled **two extreme intra-hour orderings** (borrow-first vs. return-first) for conservative risk estimation.
+* Formulated an **MIP** minimizing total daily cost = transport cost + handling cost + empty/full penalty, subject to vehicle capacity, station bounds, time-window [6:00, 22:00], and vehicle-position continuity constraints.
+* Solved by a **rolling greedy heuristic** prioritizing tasks by net penalty reduction.
+* **Result (Day 5 case study):** Total cost reduced by **3.77%** (~¥1,034); service rate improved from 94.70% to **95.09%**; unmet requests cut by **51** (~7.4%).
+
+### Part IV: Station Expansion & Sensitivity Analysis (Question 4)
+
+* **Pressure-relief siting:** Selected 5 new stations to relieve the highest-penalty zones, scored by demand-relief benefit, spatial coverage, and zone-match quality.
+* **Demand-conserving redistribution:** Total city-wide demand is held constant; only spatially redistributed via distance-decay weights across 35 stations.
+* **Single-factor sensitivity analysis** on $c_{km}$, $\alpha$, $\beta$ shows transport cost has the largest impact; the benefit of new stations (ΔCost ≈ ¥100–150) is robust across all parameter scenarios and management-preference settings ($\rho$).
+
+---
+
+## 3. Repository Structure
+
+| Directory / File | Description |
+| :--- | :--- |
+| `data/` | Raw competition datasets: station info (Attachment 1), hourly borrow/return records (Attachment 2), dispatch cost parameters (Attachment 3), and a date-mapping file. |
+| `docs/` | Competition rules, problem statement, paper template, and AI tool usage regulations. |
+| `question_1/` | **Q1: Pattern Recognition.** Peak identification (`q1/`), spatial zoning & POI analysis (`q2/`), weekday/weekend testing (`q3/`), preprocessed data (`data/`), and figures (`figures/`). |
+| `question_2/` | **Q2: Demand Forecasting.** Semi-parametric model (`basic_model/`), six-dimensional sensitivity analysis (`sensitivity_analysis/`), and visualization scripts & outputs (`visualization/`). |
+| `question_3/` | **Q3: Dispatch Optimization.** Config, data loader, inventory simulation, dispatch optimizer, main runner, visualization, and result CSVs + figures. |
+| `question_4/` | **Q4: Station Expansion.** Site selection scoring, demand redistribution, sensitivity analysis, main runner, and result CSVs + figures. |
+| `paper/` | Complete LaTeX source (`paper.tex`) and all manuscript figures. |
+| `AI工具使用详情.tex/.pdf` | AI tool usage disclosure (required supplementary material). |
+
+---
+
+## 4. Reproduction
+
+### Requirements
+
+- Python 3.13+
+- `pip install pandas numpy scipy matplotlib`
+- LaTeX: TeX Live 2025+ with `xelatex`
+
+### Quick Start
+
+```bash
+# Q1 — Pattern recognition
+python question_1/q1/q1_basic_model.py
+
+# Q2 — Demand forecasting
+python question_2/basic_model/basic_model.py
+
+# Q3 — Dispatch optimization (requires Q2 outputs)
+python question_3/main.py
+
+# Q4 — Station expansion (requires Q2 + Q3 outputs)
+python question_4/main.py
+
+# Compile paper
+cd paper && xelatex paper.tex && xelatex paper.tex
+```
+
+---
+
+## 5. Conclusion
+
+Our analysis demonstrates that even under extreme data scarcity, a carefully designed semi-parametric framework can achieve reliable demand forecasts and meaningful dispatch cost savings. The four-stage pipeline is directly transferable to other shared-mobility systems with similar tidal characteristics. For full mathematical derivations and engineering conclusions, please refer to the manuscript in `paper/paper.tex`.
+
+<a id="中文版"></a>
 # 2025 全国大学生数学建模竞赛（CUMCM）预赛 A 题：共享单车站点智能调度优化
 
 **项目名称：** 基于半参数需求预测与混合整数规划的共享单车智能调度框架  
@@ -141,105 +247,3 @@ cd paper && xelatex paper.tex && xelatex paper.tex
 本仓库提供的四阶段分析框架，能够直接推广至其他具有类似潮汐特征的共享出行系统。有关数学推导细节与更深入的工程结论，请参阅论文源码（`paper/paper.tex`）。
 
 ---
-
-# 2025 CUMCM Pre-A: Intelligent Shared-Bike Dispatching Optimization for a University Town
-
-**Project Title:** An Intelligent Shared-Bike Dispatching Framework Based on Semi-Parametric Demand Forecasting and Mixed-Integer Programming  
-
-This repository contains the complete source code, raw datasets, mathematical modeling documentation, visualization scripts, and the final LaTeX manuscript for our submission to the 2025 CUMCM (China Undergraduate Mathematical Contest in Modeling) Preliminary Round, Problem A.
-
-The project tackles the **tidal phenomenon** in shared-bike usage across 30 stations in the Ningbo University Town — where synchronized campus schedules cause severe spatiotemporal supply-demand mismatches during morning and evening peaks. Our goal is to build a full quantitative decision pipeline from pattern discovery and demand forecasting to dispatch optimization, under the extreme constraint of having only **7 days of hourly data**.
-
----
-
-## 1. Project Overview
-
-The operational efficiency of a shared-bike system hinges on properly allocating bikes across time and space. University towns suffer especially from synchronous commuting patterns. The two core challenges are:
-
-* **Extreme Data Scarcity:** Only one week (7 days) of hourly borrow/return records are available, with the last day reserved as a test set — far too little for conventional time-series models.
-* **Spatiotemporal Coupling:** Borrow peaks and return peaks are asymmetric in both time and space. Weekdays and weekends exhibit systematically different patterns, making one-size-fits-all dispatching infeasible.
-
-We developed a **four-stage decision framework — "Pattern Recognition → Demand Forecasting → Dispatch Optimization → Generalization Testing"** — progressing from statistical-test-driven pattern mining, through a semi-parametric forecasting model, to a mixed-integer programming dispatcher solved by a rolling heuristic, and finally validated under a station-expansion scenario with full sensitivity analysis.
-
----
-
-## 2. Methodology & Core Algorithms
-
-### Part I: Borrow/Return Pattern Recognition (Question 1)
-
-* **Peak Hour Identification:** Applied 3-hour centered moving average smoothing, then a **dual-threshold rule** combining a relative 80th-percentile gate with an absolute global-mean floor to avoid the "quantile trap" on low-volume days. Identified **morning-evening twin peaks** (7:00–9:00 & 17:00–19:00) lasting 2–3 hours each.
-* **Spatial Functional Zoning:** Combined **Amap (Gaode) POI data** with **Voronoi tessellation** to classify stations into educational, commercial, transit-hub, and residential zones at both macro (land use) and micro (500 m POI counts) scales.
-* **Weekday / Weekend Hypothesis Testing:** **Mann-Whitney U tests** (α = 0.05) confirmed systematic differences; weekends exhibit a significant **"delayed peak shift"** of 1–2 hours.
-* **Robustness checks** on smoothing windows and quantile thresholds confirm the stability of all key findings.
-
-### Part II: Semi-Parametric Demand Forecasting (Question 2)
-
-With only one same-type historical day available, we rejected classic time-series approaches in favor of a **"Nearest Similar-Day Baseline + Functional-Zone Correction + Station Credibility Shrinkage"** semi-parametric framework.
-
-* **Nearest similar-day baseline** preserves raw hourly resolution for maximum station-level fidelity.
-* **Functional-zone templates** compensate for stations with sparse or unreliable baseline data.
-* **Credibility weights** ($w_s$) govern the blend between station-specific curves and zone templates, calibrated via pseudo-validation over a finite candidate grid.
-* **Performance:** The model outperforms the naïve copy-baseline on **28 out of 30** stations. Combined MAE = **1.77**, RMSE = **2.38**, total volume relative error = **1.06%**.
-
-### Part III: Mixed-Integer Programming Dispatch (Question 3)
-
-* Modeled **two extreme intra-hour orderings** (borrow-first vs. return-first) for conservative risk estimation.
-* Formulated an **MIP** minimizing total daily cost = transport cost + handling cost + empty/full penalty, subject to vehicle capacity, station bounds, time-window [6:00, 22:00], and vehicle-position continuity constraints.
-* Solved by a **rolling greedy heuristic** prioritizing tasks by net penalty reduction.
-* **Result (Day 5 case study):** Total cost reduced by **3.77%** (~¥1,034); service rate improved from 94.70% to **95.09%**; unmet requests cut by **51** (~7.4%).
-
-### Part IV: Station Expansion & Sensitivity Analysis (Question 4)
-
-* **Pressure-relief siting:** Selected 5 new stations to relieve the highest-penalty zones, scored by demand-relief benefit, spatial coverage, and zone-match quality.
-* **Demand-conserving redistribution:** Total city-wide demand is held constant; only spatially redistributed via distance-decay weights across 35 stations.
-* **Single-factor sensitivity analysis** on $c_{km}$, $\alpha$, $\beta$ shows transport cost has the largest impact; the benefit of new stations (ΔCost ≈ ¥100–150) is robust across all parameter scenarios and management-preference settings ($\rho$).
-
----
-
-## 3. Repository Structure
-
-| Directory / File | Description |
-| :--- | :--- |
-| `data/` | Raw competition datasets: station info (Attachment 1), hourly borrow/return records (Attachment 2), dispatch cost parameters (Attachment 3), and a date-mapping file. |
-| `docs/` | Competition rules, problem statement, paper template, and AI tool usage regulations. |
-| `question_1/` | **Q1: Pattern Recognition.** Peak identification (`q1/`), spatial zoning & POI analysis (`q2/`), weekday/weekend testing (`q3/`), preprocessed data (`data/`), and figures (`figures/`). |
-| `question_2/` | **Q2: Demand Forecasting.** Semi-parametric model (`basic_model/`), six-dimensional sensitivity analysis (`sensitivity_analysis/`), and visualization scripts & outputs (`visualization/`). |
-| `question_3/` | **Q3: Dispatch Optimization.** Config, data loader, inventory simulation, dispatch optimizer, main runner, visualization, and result CSVs + figures. |
-| `question_4/` | **Q4: Station Expansion.** Site selection scoring, demand redistribution, sensitivity analysis, main runner, and result CSVs + figures. |
-| `paper/` | Complete LaTeX source (`paper.tex`) and all manuscript figures. |
-| `AI工具使用详情.tex/.pdf` | AI tool usage disclosure (required supplementary material). |
-
----
-
-## 4. Reproduction
-
-### Requirements
-
-- Python 3.13+
-- `pip install pandas numpy scipy matplotlib`
-- LaTeX: TeX Live 2025+ with `xelatex`
-
-### Quick Start
-
-```bash
-# Q1 — Pattern recognition
-python question_1/q1/q1_basic_model.py
-
-# Q2 — Demand forecasting
-python question_2/basic_model/basic_model.py
-
-# Q3 — Dispatch optimization (requires Q2 outputs)
-python question_3/main.py
-
-# Q4 — Station expansion (requires Q2 + Q3 outputs)
-python question_4/main.py
-
-# Compile paper
-cd paper && xelatex paper.tex && xelatex paper.tex
-```
-
----
-
-## 5. Conclusion
-
-Our analysis demonstrates that even under extreme data scarcity, a carefully designed semi-parametric framework can achieve reliable demand forecasts and meaningful dispatch cost savings. The four-stage pipeline is directly transferable to other shared-mobility systems with similar tidal characteristics. For full mathematical derivations and engineering conclusions, please refer to the manuscript in `paper/paper.tex`.
